@@ -4,229 +4,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Viora Birthday | A Magical Surprise</title>
+    <title>Viora Birthday | Enchanted Garden</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <div class="background-glow glow-one"></div>
-    <div class="background-glow glow-two"></div>
-
-    <div class="stars">
-        <span>✦</span><span>✧</span><span>✦</span>
-        <span>✧</span><span>✦</span><span>✧</span>
+    <div class="garden-background">
+        <div class="glow glow-one"></div>
+        <div class="glow glow-two"></div>
+        <div class="petals">🌸</div>
+        <div class="petals">🌷</div>
+        <div class="petals">✨</div>
+        <div class="petals">🦋</div>
     </div>
 
-    <main class="container">
+    <main class="main-container">
 
-        <header class="header">
-            <div class="logo">viora<span>.</span></div>
-            <div class="brand-label">A LITTLE MAGIC EXPERIENCE</div>
-        </header>
-
-        <!-- CREATOR DASHBOARD -->
-        <section class="creator-screen" id="creatorScreen">
-
-            <p class="eyebrow">✦ YOUR BIRTHDAY STUDIO ✦</p>
-
-            <h1>Create a <span>Magical</span><br>Birthday Surprise</h1>
-
-            <p class="subtitle">
-                Personalize every little detail before sharing your surprise.
+        <!-- SCREEN 1: RIDDLE -->
+        <section class="screen active" id="riddleScreen">
+            <div class="eyebrow">✧ A Secret Garden Invitation ✧</div>
+            <h1>Welcome to the<br><span>Enchanted Garden</span></h1>
+            <div class="flower-icon">🌸</div>
+            <p class="description">
+                A little surprise is waiting for you.
+                But first, solve this little riddle!
             </p>
 
-            <div class="creator-card">
-
-                <h2>💌 Birthday Details</h2>
-
-                <label for="personName">Birthday person's name</label>
-                <input id="personName" type="text"
-                       placeholder="Enter their name">
-
-                <label for="birthdayDate">Birthday date</label>
-                <input id="birthdayDate" type="date">
-
-                <label for="senderName">Your name</label>
-                <input id="senderName" type="text"
-                       placeholder="From...">
-
-                <label for="birthdayMessage">Your birthday message</label>
-                <textarea id="birthdayMessage" rows="4"
-                    placeholder="Write something special..."></textarea>
-
-                <div class="section-divider"></div>
-
-                <h2>📸 Memory Scrapbook</h2>
-
-                <p class="small-description">
-                    Upload your favourite photos and add a description
-                    for each memory.
+            <div class="glass-card">
+                <p class="riddle">
+                    "I shine in the sky but I am not the sun.
+                    I appear at night when the day is done.
+                    What am I?"
                 </p>
+                <input id="riddleAnswer" placeholder="Your answer..." autocomplete="off">
+                <button onclick="checkRiddle()">Unlock the Garden ✨</button>
+                <p class="feedback" id="riddleFeedback"></p>
+            </div>
+        </section>
 
-                <label class="upload-box" for="photoUpload">
-                    <span>＋</span>
-                    <strong>Upload Photos</strong>
-                    <small>Choose multiple photos from your device</small>
-                </label>
+        <!-- SCREEN 2: PASSWORD -->
+        <section class="screen" id="passwordScreen">
+            <div class="eyebrow">✧ The Secret Gate ✧</div>
+            <h1>A Secret <span>Awaits</span></h1>
+            <div class="flower-icon">🗝️</div>
+            <p class="description">
+                Every magical garden has a secret key.
+                Can you discover yours?
+            </p>
 
-                <input id="photoUpload" type="file"
-                       accept="image/*" multiple hidden>
+            <div class="glass-card">
+                <input id="passwordInput" type="password"
+                       placeholder="Enter the secret password">
+                <button onclick="checkPassword()">Open the Gate 🌷</button>
+                <p class="feedback" id="passwordFeedback"></p>
+            </div>
+        </section>
 
-                <div id="photoPreview" class="photo-preview"></div>
+        <!-- SCREEN 3: ACCEPT THE SURPRISE -->
+        <section class="screen" id="welcomeScreen">
+            <div class="eyebrow">✧ A Little Surprise ✧</div>
+            <h1>Someone Special,<br><span>Are You Ready?</span></h1>
+            <div class="character">🧚‍♀️</div>
+            <p class="description">
+                A magical surprise has been prepared just for you!
+                Would you like to open it?
+            </p>
+            <div class="button-row">
+                <button onclick="acceptGift()">YES! 💗</button>
+                <button class="secondary" onclick="sayNo()">NO 🙈</button>
+            </div>
+            <p class="feedback" id="noFeedback"></p>
+        </section>
 
-                <div class="section-divider"></div>
+        <!-- SCREEN 4: GIFT SELECTION -->
+        <section class="screen" id="giftScreen">
+            <div class="eyebrow">✧ Your Magical Presents ✧</div>
+            <h1>Choose Your <span>Surprise</span></h1>
+            <p class="description">
+                Three little gifts are waiting in the garden.
+                Choose one to discover its magic!
+            </p>
 
-                <h2>🎵 Background Music</h2>
-
-                <label class="upload-box" for="musicUpload">
-                    <span>♫</span>
-                    <strong>Choose Music</strong>
-                    <small>Select an audio file from your device</small>
-                </label>
-
-                <input id="musicUpload" type="file"
-                       accept="audio/*" hidden>
-
-                <p id="musicStatus" class="small-description">
-                    No music selected yet.
-                </p>
-
-                <button class="main-button" onclick="launchExperience()">
-                    CREATE MY BIRTHDAY SURPRISE ✨
+            <div class="gift-grid">
+                <button class="gift-card" onclick="openGift('photos')">
+                    <span class="gift-icon">🎁</span>
+                    <strong>Memory Garden</strong>
+                    <small>Open your photos</small>
                 </button>
 
-                <p id="creatorFeedback" class="feedback"></p>
+                <button class="gift-card" onclick="openGift('letter')">
+                    <span class="gift-icon">💌</span>
+                    <strong>Secret Letter</strong>
+                    <small>A special message</small>
+                </button>
 
+                <button class="gift-card" onclick="openGift('final')">
+                    <span class="gift-icon">🌟</span>
+                    <strong>Final Magic</strong>
+                    <small>One last surprise</small>
+                </button>
             </div>
         </section>
 
-
-        <!-- PUZZLE SCREEN -->
-        <section class="puzzle-screen" id="puzzleScreen" hidden>
-
-            <div class="lock-icon">🔐</div>
-
-            <p class="eyebrow">✦ A SECRET SURPRISE AWAITS ✦</p>
-
-            <h1>Something<br><span>Special</span> is Waiting.</h1>
-
-            <p class="subtitle" id="puzzleGreeting">
-                Someone has prepared a surprise just for you.
+        <!-- SCREEN 5: PHOTOS -->
+        <section class="screen" id="photoScreen">
+            <div class="eyebrow">✧ Precious Memories ✧</div>
+            <h1>Your Memory <span>Garden</span></h1>
+            <p class="description">
+                Every picture holds a beautiful memory.
             </p>
-
-            <div class="puzzle-card">
-
-                <div class="puzzle-icon">🎂</div>
-
-                <h2>The Birthday Mystery</h2>
-
-                <p class="riddle">
-                    I have candles but I'm not a lamp.<br>
-                    I have layers but I'm not a book.<br>
-                    You make a wish before you enjoy me.<br><br>
-                    <strong>What am I?</strong>
-                </p>
-
-                <div class="answers">
-                    <button class="answer-btn" onclick="checkAnswer('gift')">
-                        🎁 A Gift
-                    </button>
-
-                    <button class="answer-btn" onclick="checkAnswer('cake')">
-                        🎂 A Cake
-                    </button>
-
-                    <button class="answer-btn" onclick="checkAnswer('star')">
-                        ⭐ A Star
-                    </button>
-                </div>
-
-                <p id="feedback" class="feedback">
-                    Choose your answer to unlock the surprise.
-                </p>
-
+            <div class="photo-grid" id="photoGrid">
+                <div class="photo-placeholder">🌸<p>Add your photos in the next step</p></div>
             </div>
+            <button class="secondary" onclick="goTo('giftScreen')">← Back to Gifts</button>
         </section>
 
-
-        <!-- BIRTHDAY EXPERIENCE -->
-        <section class="unlocked-screen" id="unlockedScreen" hidden>
-
-            <p class="eyebrow">✦ YOUR SPECIAL DAY ✦</p>
-
-            <h1>Happy Birthday,<br><span id="displayName">Beautiful Soul</span>!</h1>
-
-            <!-- COUNTDOWN -->
-            <div class="feature-card">
-                <h2>✨ Birthday Countdown</h2>
-                <div id="countdown" class="countdown">
-                    <div><strong id="days">00</strong><small>Days</small></div>
-                    <div><strong id="hours">00</strong><small>Hours</small></div>
-                    <div><strong id="minutes">00</strong><small>Minutes</small></div>
-                    <div><strong id="seconds">00</strong><small>Seconds</small></div>
-                </div>
-                <p id="countdownMessage"></p>
-            </div>
-
-            <!-- MUSIC -->
-            <div class="feature-card" id="musicCard" hidden>
-                <h2>🎵 A Little Music</h2>
-                <audio id="birthdayMusic" controls loop></audio>
-                <p class="small-description">
-                    Press play to enjoy the birthday soundtrack.
+        <!-- SCREEN 6: LETTER -->
+        <section class="screen" id="letterScreen">
+            <div class="eyebrow">✧ A Letter From the Heart ✧</div>
+            <h1>A Little <span>Something</span></h1>
+            <div class="letter-card">
+                <div class="letter-icon">💌</div>
+                <h2>To Someone Special</h2>
+                <p id="birthdayMessage">
+                    You make ordinary moments feel special.
+                    May your birthday be filled with happiness,
+                    laughter, beautiful memories and endless joy.
+                    Never stop shining!
                 </p>
+                <h3>With lots of love 💗</h3>
             </div>
-
-            <!-- GIFT -->
-            <div class="feature-card gift-stage">
-                <h2>🎁 A Surprise For You</h2>
-
-                <div class="gift-box" id="giftBox" onclick="openGift()">
-                    <div class="gift-lid"></div>
-                    <div class="gift-body">
-                        <div class="vertical-ribbon"></div>
-                    </div>
-                    <div class="gift-bow">🎀</div>
-                </div>
-
-                <p id="giftInstruction">
-                    Tap the gift to reveal your message.
-                </p>
-
-                <div id="birthdayReveal" class="birthday-reveal">
-                    <div class="reveal-heart">💗</div>
-                    <h2>Made Just For You!</h2>
-                    <p id="displayMessage"></p>
-                    <div class="reveal-cake">🎂</div>
-                    <p id="displaySender" class="signature"></p>
-                </div>
-            </div>
-
-            <!-- SCRAPBOOK -->
-            <div class="feature-card scrapbook-section">
-                <p class="eyebrow">✦ LITTLE MOMENTS, BIG MEMORIES ✦</p>
-                <h2>Our Memory Scrapbook 📸</h2>
-                <p class="small-description">
-                    Every picture holds a special story.
-                </p>
-
-                <div id="scrapbook" class="scrapbook"></div>
-            </div>
-
-            <p class="bottom-note">✦ MADE WITH LOVE, JUST FOR YOU ✦</p>
-
-            <button class="back-button" onclick="backToCreator()">
-                ← Back to Birthday Studio
-            </button>
-
+            <button class="secondary" onclick="goTo('giftScreen')">← Back to Gifts</button>
         </section>
+
+        <!-- SCREEN 7: FINAL CELEBRATION -->
+        <section class="screen" id="finalScreen">
+            <div class="eyebrow">✧ The Grand Surprise ✧</div>
+            <h1>Happy <span>Birthday!</span></h1>
+            <div class="celebration">🎂</div>
+            <p class="description">
+                May your world always bloom with beautiful moments,
+                wonderful dreams and endless happiness.
+            </p>
+            <div class="glass-card">
+                <h2>🌷 Keep Blooming! 🌷</h2>
+                <p>You deserve all the beautiful things life has to offer.</p>
+            </div>
+            <button onclick="goTo('giftScreen')">Explore Gifts Again ✨</button>
+        </section>
+
+        <footer>Made with ♡ | Viora Birthday</footer>
 
     </main>
 
-    <div id="celebration" class="celebration"></div>
+    <audio id="birthdayMusic" loop></audio>
 
     <script src="script.js"></script>
-
 </body>
 </html>

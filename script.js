@@ -1,499 +1,276 @@
 
-const creatorScreen = document.getElementById("creatorScreen");
-const puzzleScreen = document.getElementById("puzzleScreen");
-const unlockedScreen = document.getElementById("unlockedScreen");
+// ==================================
+// VIORA BIRTHDAY - ENCHANTED GARDEN
+// ==================================
 
-const photoUpload = document.getElementById("photoUpload");
-const photoPreview = document.getElementById("photoPreview");
+// Friend's details
+const FRIEND_NAME = "My Special Friend";
 
-let photos = [];
-let musicURL = null;
-let isUnlocked = false;
-let countdownTimer = null;
+const BIRTHDAY_MESSAGE = `
+Happy Birthday! 💗
+
+You are a wonderful person, and I hope your
+special day brings you endless happiness.
+
+May every dream you have bloom beautifully,
+just like the flowers in this enchanted garden.
+
+Keep smiling, keep shining and never stop
+being amazing!
+
+Wishing you the most beautiful birthday ever! 🌸
+`;
+
+// ==================================
+// PHOTO FILES
+// ==================================
+
+const PHOTO_FILES = [
+    "assets/photos/photo1.jpg",
+    "assets/photos/photo2.jpg",
+    "assets/photos/photo3.jpg",
+    "assets/photos/photo4.jpg"
+];
+
+// ==================================
+// BACKGROUND MUSIC
+// ==================================
+
+const MUSIC_FILE = "assets/birthday-music.mp3";
 
 
-// PHOTO UPLOAD
-photoUpload.addEventListener("change", async function () {
+// ==================================
+// SCREEN NAVIGATION
+// ==================================
 
-    const files = Array.from(this.files);
+function goTo(screenId) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
 
-    for (const file of files) {
+    const nextScreen = document.getElementById(screenId);
 
-        if (!file.type.startsWith("image/")) continue;
+    if (nextScreen) {
+        nextScreen.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+}
 
-        if (photos.length >= 8) {
-            alert("You can add up to 8 photos.");
-            break;
-        }
 
-        try {
-            const imageData = await resizeImage(file);
+// ==================================
+// RIDDLE
+// ==================================
 
-            photos.push({
-                image: imageData,
-                caption: ""
-            });
+function checkRiddle() {
+    const answer = document
+        .getElementById("riddleAnswer")
+        .value.trim().toLowerCase();
 
-        } catch (error) {
-            alert("Unable to load " + file.name);
-        }
+    const feedback = document.getElementById("riddleFeedback");
+
+    if (answer === "star" || answer === "stars") {
+        feedback.textContent = "Correct! The garden is opening... ✨";
+
+        setTimeout(() => {
+            goTo("passwordScreen");
+        }, 900);
+    } else {
+        feedback.textContent =
+            "Not quite! Think of something that shines at night. 🌙";
+    }
+}
+
+
+// ==================================
+// PASSWORD
+// ==================================
+
+function checkPassword() {
+    const password = document
+        .getElementById("passwordInput")
+        .value.trim();
+
+    const feedback = document.getElementById("passwordFeedback");
+
+    if (password === "Forever") {
+        feedback.textContent = "The secret gate is unlocked! 🌸";
+
+        setTimeout(() => {
+            goTo("welcomeScreen");
+        }, 900);
+    } else {
+        feedback.textContent =
+            "Oops! That's not the secret key. Try again! 💗";
+    }
+}
+
+
+// ==================================
+// ACCEPT SURPRISE
+// ==================================
+
+function acceptGift() {
+    startMusic();
+    goTo("giftScreen");
+}
+
+function sayNo() {
+    document.getElementById("noFeedback").textContent =
+        "Are you sure? The garden has something beautiful for you! 🙈🌷";
+}
+
+
+// ==================================
+// GIFT SELECTION
+// ==================================
+
+function openGift(type) {
+
+    if (type === "photos") {
+        showPhotos();
+        goTo("photoScreen");
     }
 
-    this.value = "";
-    displayPhotoPreviews();
-});
+    else if (type === "letter") {
+        document.getElementById("birthdayMessage").textContent =
+            BIRTHDAY_MESSAGE;
+
+        goTo("letterScreen");
+    }
+
+    else if (type === "final") {
+        goTo("finalScreen");
+        createConfetti();
+    }
+}
 
 
-// RESIZE PHOTOS
-function resizeImage(file) {
+// ==================================
+// PHOTO GALLERY
+// ==================================
 
-    return new Promise((resolve, reject) => {
+function showPhotos() {
+    const photoGrid = document.getElementById("photoGrid");
 
-        const reader = new FileReader();
+    photoGrid.innerHTML = "";
 
-        reader.onload = function (event) {
+    if (PHOTO_FILES.length === 0) {
+        photoGrid.innerHTML = `
+            <div class="photo-placeholder">
+                🌸
+                <p>Your photos will appear here.</p>
+            </div>
+        `;
+        return;
+    }
 
-            const image = new Image();
+    PHOTO_FILES.forEach((photo, index) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
 
-            image.onload = function () {
+        const image = document.createElement("img");
 
-                const canvas = document.createElement("canvas");
+        image.src = photo;
+        image.alt = `Birthday memory ${index + 1}`;
 
-                const maxWidth = 1000;
-                const scale = Math.min(1, maxWidth / image.width);
+        image.style.width = "100%";
+        image.style.height = "230px";
+        image.style.objectFit = "cover";
+        image.style.borderRadius = "20px";
+        image.style.border = "1px solid rgba(255,255,255,0.3)";
 
-                canvas.width = image.width * scale;
-                canvas.height = image.height * scale;
-
-                const context = canvas.getContext("2d");
-
-                context.drawImage(
-                    image,
-                    0,
-                    0,
-                    canvas.width,
-                    canvas.height
-                );
-
-                resolve(canvas.toDataURL("image/jpeg", 0.75));
-            };
-
-            image.onerror = reject;
-            image.src = event.target.result;
+        image.onerror = () => {
+            card.innerHTML = `
+                <div class="photo-placeholder">
+                    🌸
+                    <p>Photo ${index + 1} could not be loaded.</p>
+                </div>
+            `;
         };
 
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
-
-// PHOTO PREVIEWS
-function displayPhotoPreviews() {
-
-    photoPreview.innerHTML = "";
-
-    photos.forEach((photo, index) => {
-
-        const card = document.createElement("div");
-        card.className = "photo-item";
-
-        const image = document.createElement("img");
-        image.src = photo.image;
-        image.alt = "Birthday memory";
-
-        const caption = document.createElement("input");
-        caption.type = "text";
-        caption.placeholder = "Describe this memory...";
-        caption.value = photo.caption;
-
-        caption.addEventListener("input", function () {
-            photos[index].caption = this.value;
-        });
-
-        const removeButton = document.createElement("button");
-        removeButton.className = "remove-photo";
-        removeButton.textContent = "Remove photo";
-
-        removeButton.addEventListener("click", function () {
-            photos.splice(index, 1);
-            displayPhotoPreviews();
-        });
-
         card.appendChild(image);
-        card.appendChild(caption);
-        card.appendChild(removeButton);
-
-        photoPreview.appendChild(card);
+        photoGrid.appendChild(card);
     });
 }
 
 
-// MUSIC UPLOAD
-document.getElementById("musicUpload").addEventListener("change", function () {
+// ==================================
+// BACKGROUND MUSIC
+// ==================================
 
-    const file = this.files[0];
+function startMusic() {
+    const music = document.getElementById("birthdayMusic");
 
-    if (!file) return;
-
-    if (musicURL) {
-        URL.revokeObjectURL(musicURL);
-    }
-
-    musicURL = URL.createObjectURL(file);
-
-    document.getElementById("musicStatus").textContent =
-        "Selected: " + file.name;
-});
-
-
-// FIND THE NEXT UPCOMING BIRTHDAY
-function getNextBirthday(date) {
-
-    const parts = date.split("-");
-
-    const month = Number(parts[1]) - 1;
-    const day = Number(parts[2]);
-
-    const now = new Date();
-
-    const today = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate()
-    );
-
-    let year = now.getFullYear();
-
-    let nextBirthday = new Date(year, month, day);
-
-    if (nextBirthday < today) {
-        year++;
-        nextBirthday = new Date(year, month, day);
-    }
-
-    return nextBirthday;
-}
-
-
-// CREATE BIRTHDAY EXPERIENCE
-function launchExperience() {
-
-    const name = document.getElementById("personName").value.trim();
-    const date = document.getElementById("birthdayDate").value;
-    const sender = document.getElementById("senderName").value.trim();
-    const message = document.getElementById("birthdayMessage").value.trim();
-
-    const feedback = document.getElementById("creatorFeedback");
-
-    if (!name || !date || !sender || !message) {
-
-        feedback.textContent =
-            "Please complete the name, date, sender and message fields.";
-
-        feedback.className = "feedback error";
+    if (!MUSIC_FILE) {
         return;
     }
 
-    const birthdayData = {
-        name: name,
-        date: date,
-        sender: sender,
-        message: message,
-        photos: photos
-    };
-
-    try {
-
-        localStorage.setItem(
-            "vioraBirthdayData",
-            JSON.stringify(birthdayData)
-        );
-
-    } catch (error) {
-
-        feedback.textContent =
-            "Storage is full. Try using fewer or smaller photos.";
-
-        feedback.className = "feedback error";
-        return;
+    if (!music.src) {
+        music.src = MUSIC_FILE;
     }
 
-    document.getElementById("displayName").textContent = name;
-
-    document.getElementById("displayMessage").textContent = message;
-
-    document.getElementById("displaySender").textContent =
-        "With love, " + sender;
-
-    document.getElementById("puzzleGreeting").textContent =
-        name + ", someone has prepared a surprise just for you.";
-
-    displayScrapbook();
-
-    startCountdown(date);
-
-    const musicCard = document.getElementById("musicCard");
-    const birthdayMusic = document.getElementById("birthdayMusic");
-
-    if (musicURL) {
-        birthdayMusic.src = musicURL;
-        musicCard.hidden = false;
-    } else {
-        musicCard.hidden = true;
-    }
-
-    creatorScreen.hidden = true;
-    puzzleScreen.hidden = false;
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
+    music.play().catch(() => {
+        console.log("Music playback needs another user interaction.");
     });
 }
 
 
-// SCRAPBOOK
-function displayScrapbook() {
+// ==================================
+// CONFETTI CELEBRATION
+// ==================================
 
-    const scrapbook = document.getElementById("scrapbook");
-
-    scrapbook.innerHTML = "";
-
-    if (photos.length === 0) {
-
-        scrapbook.innerHTML =
-            "<p class='small-description'>Your memories will appear here after you upload photos in the Birthday Studio.</p>";
-
-        return;
-    }
-
-    photos.forEach(photo => {
-
-        const card = document.createElement("div");
-        card.className = "memory-card";
-
-        const image = document.createElement("img");
-        image.src = photo.image;
-        image.alt = "A birthday memory";
-
-        const caption = document.createElement("p");
-
-        caption.textContent =
-            photo.caption || "A beautiful memory 💜";
-
-        card.appendChild(image);
-        card.appendChild(caption);
-
-        scrapbook.appendChild(card);
-    });
-}
-
-
-// COUNTDOWN
-function startCountdown(date) {
-
-    if (countdownTimer) {
-        clearInterval(countdownTimer);
-    }
-
-    const target = getNextBirthday(date).getTime();
-
-    function updateCountdown() {
-
-        const now = Date.now();
-        const difference = target - now;
-
-        if (difference <= 0) {
-
-            document.getElementById("days").textContent = "00";
-            document.getElementById("hours").textContent = "00";
-            document.getElementById("minutes").textContent = "00";
-            document.getElementById("seconds").textContent = "00";
-
-            document.getElementById("countdownMessage").textContent =
-                "Today is the special day! Happy Birthday! 🎉";
-
-            clearInterval(countdownTimer);
-            return;
-        }
-
-        const days = Math.floor(
-            difference / (1000 * 60 * 60 * 24)
-        );
-
-        const hours = Math.floor(
-            (difference / (1000 * 60 * 60)) % 24
-        );
-
-        const minutes = Math.floor(
-            (difference / (1000 * 60)) % 60
-        );
-
-        const seconds = Math.floor(
-            (difference / 1000) % 60
-        );
-
-        document.getElementById("days").textContent =
-            String(days).padStart(2, "0");
-
-        document.getElementById("hours").textContent =
-            String(hours).padStart(2, "0");
-
-        document.getElementById("minutes").textContent =
-            String(minutes).padStart(2, "0");
-
-        document.getElementById("seconds").textContent =
-            String(seconds).padStart(2, "0");
-
-        document.getElementById("countdownMessage").textContent =
-            "Counting down to a beautiful celebration ✨";
-    }
-
-    updateCountdown();
-
-    countdownTimer = setInterval(updateCountdown, 1000);
-}
-
-
-// PUZZLE ANSWER
-function checkAnswer(answer) {
-
-    if (isUnlocked) return;
-
-    const feedback = document.getElementById("feedback");
-
-    if (answer === "cake") {
-
-        isUnlocked = true;
-
-        feedback.textContent =
-            "Correct! Your surprise is unlocking... 💜";
-
-        feedback.className = "feedback success";
-
-        document.querySelectorAll(".answer-btn").forEach(button => {
-            button.disabled = true;
-        });
-
-        createConfetti();
-
-        setTimeout(() => {
-
-            puzzleScreen.hidden = true;
-            unlockedScreen.hidden = false;
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-
-        }, 1200);
-
-    } else {
-
-        feedback.textContent =
-            "Not quite! Try another answer. ✨";
-
-        feedback.className = "feedback error";
-    }
-}
-
-
-// OPEN GIFT
-function openGift() {
-
-    const gift = document.getElementById("giftBox");
-    const reveal = document.getElementById("birthdayReveal");
-
-    if (gift.classList.contains("open")) return;
-
-    gift.classList.add("open");
-
-    document.getElementById("giftInstruction").textContent =
-        "Your surprise is opening... 💗";
-
-    setTimeout(() => {
-
-        reveal.classList.add("show");
-
-        document.getElementById("giftInstruction").textContent =
-            "Surprise! Happy Birthday! 🎉";
-
-        createConfetti();
-
-        reveal.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-
-    }, 1000);
-}
-
-
-// CONFETTI
 function createConfetti() {
+    const symbols = ["🌸", "✨", "💗", "🌷", "🦋"];
 
-    const celebration = document.getElementById("celebration");
+    for (let i = 0; i < 35; i++) {
+        const item = document.createElement("div");
 
-    const colors = [
-        "#ff72c6",
-        "#bd83ff",
-        "#ffffff",
-        "#f9c4ed",
-        "#a855f7"
-    ];
+        item.textContent =
+            symbols[Math.floor(Math.random() * symbols.length)];
 
-    for (let i = 0; i < 100; i++) {
+        item.style.position = "fixed";
+        item.style.left = Math.random() * 100 + "vw";
+        item.style.top = "-30px";
+        item.style.fontSize = "22px";
+        item.style.zIndex = "10";
+        item.style.pointerEvents = "none";
 
-        const piece = document.createElement("div");
+        document.body.appendChild(item);
 
-        piece.className = "confetti";
+        const duration = 3000 + Math.random() * 2500;
 
-        piece.style.left = Math.random() * 100 + "%";
+        const animation = item.animate(
+            [
+                { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+                {
+                    transform:
+                        `translateY(${window.innerHeight + 100}px) rotate(360deg)`,
+                    opacity: 0
+                }
+            ],
+            {
+                duration: duration,
+                easing: "ease-in"
+            }
+        );
 
-        piece.style.backgroundColor =
-            colors[Math.floor(Math.random() * colors.length)];
-
-        piece.style.animationDelay =
-            Math.random() * 1.5 + "s";
-
-        piece.style.animationDuration =
-            (2 + Math.random() * 2) + "s";
-
-        celebration.appendChild(piece);
-
-        setTimeout(() => {
-            piece.remove();
-        }, 5000);
+        animation.onfinish = () => item.remove();
     }
 }
 
 
-// RETURN TO CREATOR
-function backToCreator() {
+// ==================================
+// PERSONAL DETAILS
+// ==================================
 
-    if (countdownTimer) {
-        clearInterval(countdownTimer);
+document.addEventListener("DOMContentLoaded", () => {
+
+    document.title = `Viora Birthday | ${FRIEND_NAME}`;
+
+    const music = document.getElementById("birthdayMusic");
+
+    if (MUSIC_FILE) {
+        music.src = MUSIC_FILE;
     }
 
-    document.getElementById("birthdayMusic").pause();
-
-    creatorScreen.hidden = false;
-    puzzleScreen.hidden = true;
-    unlockedScreen.hidden = true;
-
-    isUnlocked = false;
-
-    document.querySelectorAll(".answer-btn").forEach(button => {
-        button.disabled = false;
-    });
-
-    document.getElementById("feedback").textContent =
-        "Choose your answer to unlock the surprise.";
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
-}
+});
